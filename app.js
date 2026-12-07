@@ -62,7 +62,7 @@
   const hueOf = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
   function dynNiche(p) {
     const name = String(p.offer || '').trim();
-    if (!name || name.length > 40 || /[.:;!?]/.test(name) || !(isIns(p) || isEdit(p) || isVal(p) || isEi(p) || isBrief(p))) return null;
+    if (!name || name.length > 40 || /[.:;!?]/.test(name) || !(isIns(p) || isEdit(p) || isVal(p) || isEi(p) || isDtc(p) || isBrief(p))) return null;
     const k = 'x-' + fold(name).replace(/[^a-z0-9]+/g, '-');
     return DYN[k] || (DYN[k] = { key: k, name, short: name, re: /(?!)/, c: `hsl(${hueOf(fold(name))} 62% 70%)`, icon: OTHER.icon, dyn: true, lib: true });
   }
@@ -137,11 +137,16 @@
   const eiRoot = () => rootBy('edicao interno');
   const isEi = (p) => { const r = eiRoot(); return !!(r && p && p.parent === r.id); };
   const edInternos = () => { const r = eiRoot(); return r ? DB.pages.filter((p) => p.parent === r.id) : []; };
+  // DTC (07/12/2026): filhos da raiz "06 - DTC" (kind page, nicho no offer); título com IMAGEM ou VIDEO separa o formato
+  const dtcRoot = () => roots().find((p) => /\bdtc\b/.test(fold(p.title)));
+  const isDtc = (p) => { const r = dtcRoot(); return !!(r && p && p.parent === r.id); };
+  const dtcs = () => { const r = dtcRoot(); return r ? DB.pages.filter((p) => p.parent === r.id) : []; };
+  const dtcFmt = (p) => (/\bimagem\b/.test(fold(p.title)) ? 'imagem' : 'video');
   // bunker de inserts: filhos da raiz "05 - Bunker de Inserts" (um por nicho, Drive com as pastas por função)
   const insRoot = () => rootBy('bunker de inserts');
   const isIns = (p) => { const r = insRoot(); return !!(r && p && p.parent === r.id); };
   const insertsN = () => { const r = insRoot(); return r ? DB.pages.filter((p) => p.parent === r.id) : []; };
-  const kindLabel = (p) => (isCluster(p) || isEdCluster(p) ? 'CLUSTER' : isEdit(p) ? 'EDIÇÃO' : isVal(p) ? 'VALIDADO' : isEi(p) ? 'EDIÇÃO INTERNA' : isIns(p) ? 'INSERTS' : String(p.kind).toUpperCase());
+  const kindLabel = (p) => (isCluster(p) || isEdCluster(p) ? 'CLUSTER' : isEdit(p) ? 'EDIÇÃO' : isVal(p) ? 'VALIDADO' : isEi(p) ? 'EDIÇÃO INTERNA' : isIns(p) ? 'INSERTS' : isDtc(p) ? (dtcFmt(p) === 'imagem' ? 'DTC IMAGEM' : 'DTC VÍDEO') : String(p.kind).toUpperCase());
   const subido = (p) => (p.dueDate ? fmtDay(p.dueDate) + (p.dueTime ? ' · ' + p.dueTime : '') : fmtDT(p.created));
   const docsLink = (p) => (isHost(p.docs, 'docs.google.com') ? p.docs : isHost(p.drive, 'docs.google.com') ? p.drive : '');
   const driveLink = (p) => (p.drive && !isHost(p.drive, 'docs.google.com') ? p.drive : '');
@@ -207,7 +212,7 @@
   // ---------- casca ----------
   function shell(body, active) {
     const u = me();
-    const nav = [['painel', '#/', IC.home, 'Painel'], ['briefs', '#/briefs', IC.brief, 'Briefs Notion'], ['validados', '#/validados', IC.brief, 'Validados Internos'], ['edicao', '#/edicao', IC.film, 'Edição Notion'], ['edint', '#/edint', IC.film, 'Edição Internos'], ['inserts', '#/inserts', IC.drive, 'Bunker de Inserts'], ['processos', '#/processos', IC.proc, 'Processos'], ['calendario', '#/calendario', IC.cal, 'Calendário'], ['controle', '#/controle', IC.pulse, 'Controle'], ['equipe', '#/equipe', IC.team, 'Equipe']];
+    const nav = [['painel', '#/', IC.home, 'Painel'], ['briefs', '#/briefs', IC.brief, 'Briefs Notion'], ['validados', '#/validados', IC.brief, 'Validados Internos'], ['edicao', '#/edicao', IC.film, 'Edição Notion'], ['edint', '#/edint', IC.film, 'Edição Internos'], ['dtc', '#/dtc', IC.brief, 'DTC'], ['inserts', '#/inserts', IC.drive, 'Bunker de Inserts'], ['processos', '#/processos', IC.proc, 'Processos'], ['calendario', '#/calendario', IC.cal, 'Calendário'], ['controle', '#/controle', IC.pulse, 'Controle'], ['equipe', '#/equipe', IC.team, 'Equipe']];
     return `${LIVE ? '' : `<div class="demo">${IC.lock}<span>Demo com dados de exemplo · nada aqui mexe no Bunker real</span><a href="./">Entrar no Bunker real</a></div>`}
     <div class="stripe" aria-hidden="true"></div>
     <header class="top"><div class="top-in">
@@ -405,15 +410,15 @@
   function viewPage(id) {
     const p = page(id);
     if (!p) return `<div class="empty big"><b>Página não encontrada.</b><a class="btn ghost" href="#/">Voltar ao painel</a></div>`;
-    if (!p.parent) { if (procRoot() && p.id === procRoot().id) return viewProcessos(); if (edRoot() && p.id === edRoot().id) return viewEdicao(); if (valRoot() && p.id === valRoot().id) return viewValidados(); if (eiRoot() && p.id === eiRoot().id) return viewEdInt(); if (insRoot() && p.id === insRoot().id) return viewInserts(); UI.briefs.kind = p.section || ''; return viewBriefs(); }
-    const parent = page(p.parent); const edi = isEdit(p); const val = isVal(p); const ei = isEi(p); const ins = isIns(p); const proc = !isBrief(p) && !edi && !val && !ei && !ins; const n = nicheOf(p); const ed = canEdit();
+    if (!p.parent) { if (procRoot() && p.id === procRoot().id) return viewProcessos(); if (edRoot() && p.id === edRoot().id) return viewEdicao(); if (valRoot() && p.id === valRoot().id) return viewValidados(); if (eiRoot() && p.id === eiRoot().id) return viewEdInt(); if (insRoot() && p.id === insRoot().id) return viewInserts(); if (dtcRoot() && p.id === dtcRoot().id) return viewDtc(); UI.briefs.kind = p.section || ''; return viewBriefs(); }
+    const parent = page(p.parent); const edi = isEdit(p); const val = isVal(p); const ei = isEi(p); const ins = isIns(p); const dtc = isDtc(p); const proc = !isBrief(p) && !edi && !val && !ei && !ins && !dtc; const n = nicheOf(p); const ed = canEdit();
     const hist = DB.activity.filter((a) => a.page === p.id);
     const docs = docsLink(p), drive = driveLink(p);
     const docId = docs && (docs.match(/\/d\/([\w-]+)/) || [])[1];
     warm(p, true);
-    return `<a class="back" href="${proc ? '#/processos' : edi ? '#/edicao' : val ? '#/validados' : ei ? '#/edint' : ins ? '#/inserts' : '#/briefs'}">${IC.back}${esc(parent ? parent.title : 'Voltar')}</a>
+    return `<a class="back" href="${proc ? '#/processos' : edi ? '#/edicao' : val ? '#/validados' : ei ? '#/edint' : ins ? '#/inserts' : dtc ? '#/dtc' : '#/briefs'}">${IC.back}${esc(parent ? parent.title : 'Voltar')}</a>
       <section class="pg" style="--c:${proc ? '#a99be6' : n.c}">
-        <div class="pg-cover"><span class="c-glow"></span>${proc ? `<span class="pg-emb">${IC.proc}</span>` : art(n, 'pg-art') || emblem(n, 64)}<div><p class="eyebrow">${proc ? 'Processo' : edi ? 'Briefing de edição · ' + esc(n.name) : val ? 'Validados Internos · ' + esc(n.name) : ei ? 'Edição Internos · ' + esc(n.name) : ins ? 'Bunker de Inserts · ' + esc(n.name) : esc(p.kind.toUpperCase()) + ' · ' + esc(n.name)}</p>
+        <div class="pg-cover"><span class="c-glow"></span>${proc ? `<span class="pg-emb">${IC.proc}</span>` : art(n, 'pg-art') || emblem(n, 64)}<div><p class="eyebrow">${proc ? 'Processo' : edi ? 'Briefing de edição · ' + esc(n.name) : val ? 'Validados Internos · ' + esc(n.name) : ei ? 'Edição Internos · ' + esc(n.name) : ins ? 'Bunker de Inserts · ' + esc(n.name) : dtc ? 'DTC · ' + esc(n.name) : esc(p.kind.toUpperCase()) + ' · ' + esc(n.name)}</p>
           ${ed ? `<input class="pg-title" data-edit="title" value="${esc(p.title)}" maxlength="240" aria-label="Título">` : `<h1 class="pg-title">${esc(p.title)}</h1>`}</div></div>
         <div class="pg-actions">
           ${docs ? `<a class="btn primary big" href="${esc(safeUrl(docs))}" target="_blank" rel="noopener">${IC.docs}Abrir Google Docs${IC.ext}</a>` : '<span class="miss big">Sem Google Docs</span>'}
@@ -471,6 +476,17 @@
     return `<div class="ph"><div><p class="eyebrow">Edição dos ads que venderam com a nossa copy</p><h1 class="title">Edição Internos</h1><p class="muted">${plural(list.length, 'Doc', 'Docs')} de briefing de edição dos validados internos${nk ? ' neste nicho' : ''}, com prints, escuta e os inserts no Bunker de Inserts.</p></div>${canEdit() ? `<button class="btn primary" data-a="newBrief" data-k="edint">${IC.plus}Novo Doc de edição interna</button>` : ''}</div>
       ${usados.length > 1 ? `<div class="seg"><a class="${nk ? '' : 'on'}" href="#/edint">Todos</a>${usados.map((n) => `<a class="${nk === n.key ? 'on' : ''}" href="#/edint?n=${n.key}">${esc(n.short)}</a>`).join('')}</div>` : ''}
       ${list.length ? grouped(list, card, 'Doc', 'Docs') : `<div class="empty"><b>Nenhuma edição interna ainda.</b><p class="muted small">${eiRoot() ? 'O primeiro Doc entra aqui assim que for criado.' : 'A guia "04 - Edição Internos" ainda não existe no Bunker.'}</p></div>`}`;
+  }
+
+  // ---------- DTC ----------
+  function viewDtc() {
+    const r = route(); const f = r.q.f || ''; const all = dtcs();
+    let list = f ? all.filter((p) => dtcFmt(p) === f) : all;
+    list = list.slice().sort((a, b) => (nicheIdx(a) - nicheIdx(b)) || a.title.localeCompare(b.title, pt, { numeric: true }));
+    const tab = (k, l) => `<a class="${f === k ? 'on' : ''}" href="#/dtc${k ? '?f=' + k : ''}">${l} <small class="mono">${k ? all.filter((p) => dtcFmt(p) === k).length : all.length}</small></a>`;
+    return `<div class="ph"><div><p class="eyebrow">Ofertas DTC do Notion</p><h1 class="title">DTC</h1><p class="muted">${plural(list.length, 'Doc', 'Docs')} de briefing dos ads de DTC${f === 'imagem' ? ' em imagem' : f === 'video' ? ' em vídeo' : ', em vídeo e em imagem'}.</p></div>${canEdit() ? `<button class="btn primary" data-a="newBrief" data-k="dtc">${IC.plus}Novo Doc de DTC</button>` : ''}</div>
+      ${all.length ? `<div class="seg">${tab('', 'Todos')}${tab('video', 'Vídeo')}${tab('imagem', 'Imagem')}</div>` : ''}
+      ${list.length ? grouped(list, card, 'Doc', 'Docs') : `<div class="empty"><b>Nenhum briefing de DTC ${f ? 'neste formato' : 'ainda'}.</b><p class="muted small">${dtcRoot() ? 'O Doc entra aqui assim que for criado.' : 'A guia "06 - DTC" ainda não existe no Bunker.'}</p></div>`}`;
   }
 
   // ---------- bunker de inserts ----------
@@ -592,7 +608,7 @@
   const mErr = (m) => { const e = modalRoot.querySelector('.err'); if (e) e.textContent = m; };
   function newBriefModal(kind) {
     kind = kind || 'ads';
-    openModal('Novo ' + (kind === 'processos' ? 'processo' : kind === 'edicao' ? 'briefing de edição' : kind === 'validados' ? 'Doc validado' : kind === 'edint' ? 'Doc de edição interna' : kind === 'inserts' ? 'pasta de inserts' : 'brief'), `<div class="kinds">${[['ads', 'Ads'], ['vsl', 'VSL'], ['edicao', 'Edição'], ['validados', 'Validados'], ['edint', 'Edição interna'], ['inserts', 'Inserts'], ['processos', 'Processos']].map(([k, l]) => `<label><input type="radio" name="kind" value="${k}"${k === kind ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div>
+    openModal('Novo ' + (kind === 'processos' ? 'processo' : kind === 'edicao' ? 'briefing de edição' : kind === 'validados' ? 'Doc validado' : kind === 'edint' ? 'Doc de edição interna' : kind === 'inserts' ? 'pasta de inserts' : kind === 'dtc' ? 'Doc de DTC' : 'brief'), `<div class="kinds">${[['ads', 'Ads'], ['vsl', 'VSL'], ['edicao', 'Edição'], ['validados', 'Validados'], ['edint', 'Edição interna'], ['inserts', 'Inserts'], ['dtc', 'DTC'], ['processos', 'Processos']].map(([k, l]) => `<label><input type="radio" name="kind" value="${k}"${k === kind ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div>
       <label class="f"><span>Título</span><input name="title" maxlength="240" placeholder="BRIEF ADS ED LOTE 14" required></label>
       <label class="f nb-niche"><span>Nicho</span><select name="offer"><option value="">Sem nicho</option>${NICHES.map((n) => `<option>${esc(n.name)}</option>`).join('')}</select></label>
       <label class="f"><span>Google Docs (opcional)</span><input name="docs" placeholder="https://docs.google.com/…"></label>
@@ -602,8 +618,8 @@
       const docs = String(fd.get('docs') || '').trim(), drive = String(fd.get('drive') || '').trim();
       if (docs && !isHost(docs, 'docs.google.com')) return mErr('O link do Docs tem que ser do docs.google.com.');
       if (drive && !isHost(drive, 'drive.google.com')) return mErr('O link do Drive tem que ser do drive.google.com.');
-      const pg = k === 'processos' || k === 'edicao' || k === 'validados' || k === 'edint' || k === 'inserts'; const root = k === 'processos' ? procRoot() : k === 'edicao' ? edRoot() : k === 'validados' ? valRoot() : k === 'edint' ? eiRoot() : k === 'inserts' ? insRoot() : rootFor(k);
-      if (!root) return mErr('A guia principal de ' + (k === 'processos' ? 'Processos' : k === 'edicao' ? 'Edição' : k === 'validados' ? 'Validados Internos' : k === 'edint' ? 'Edição Internos' : k === 'inserts' ? 'Bunker de Inserts' : k.toUpperCase()) + ' não existe no Bunker.');
+      const pg = k === 'processos' || k === 'edicao' || k === 'validados' || k === 'edint' || k === 'inserts' || k === 'dtc'; const root = k === 'processos' ? procRoot() : k === 'edicao' ? edRoot() : k === 'validados' ? valRoot() : k === 'edint' ? eiRoot() : k === 'inserts' ? insRoot() : k === 'dtc' ? dtcRoot() : rootFor(k);
+      if (!root) return mErr('A guia principal de ' + (k === 'processos' ? 'Processos' : k === 'edicao' ? 'Edição' : k === 'validados' ? 'Validados Internos' : k === 'edint' ? 'Edição Internos' : k === 'inserts' ? 'Bunker de Inserts' : k === 'dtc' ? 'DTC' : k.toUpperCase()) + ' não existe no Bunker.');
       const now = new Date();
       const input = { title, kind: pg ? 'page' : k, section: pg ? null : k, parent_id: root.id, offer: k === 'processos' ? null : (fd.get('offer') || null), docs_url: docs || null, drive_url: drive || null, due_date: todayYMD(), due_time: now.toTimeString().slice(0, 5), sort_order: now.getTime() };
       modalRoot.querySelector('footer .btn:last-child').disabled = true;
@@ -628,7 +644,7 @@
 
   // ---------- busca rápida ----------
   function palette() {
-    const items = [['#/', 'Painel', 'Página'], ['#/briefs', 'Briefs', 'Página'], ['#/edicao', 'Briefing de edição', 'Página'], ['#/validados', 'Validados Internos', 'Página'], ['#/edint', 'Edição Internos', 'Página'], ['#/inserts', 'Bunker de Inserts', 'Página'], ['#/processos', 'Processos', 'Página'], ['#/calendario', 'Calendário', 'Página'], ['#/controle', 'Controle', 'Página'], ['#/equipe', 'Equipe', 'Página']]
+    const items = [['#/', 'Painel', 'Página'], ['#/briefs', 'Briefs', 'Página'], ['#/edicao', 'Briefing de edição', 'Página'], ['#/validados', 'Validados Internos', 'Página'], ['#/edint', 'Edição Internos', 'Página'], ['#/inserts', 'Bunker de Inserts', 'Página'], ['#/dtc', 'DTC', 'Página'], ['#/processos', 'Processos', 'Página'], ['#/calendario', 'Calendário', 'Página'], ['#/controle', 'Controle', 'Página'], ['#/equipe', 'Equipe', 'Página']]
       .concat(NICHES.map((n) => ['#/briefs?n=' + n.key, n.name, 'Nicho'])).concat(DB.pages.filter((p) => p.parent).map((p) => ['#/p/' + p.id, p.title, isBrief(p) ? nicheOf(p).name : isEdit(p) ? 'Edição · ' + nicheOf(p).name : 'Processo']));
     modalRoot.innerHTML = `<div class="mback" data-a="closeModal"></div><div class="pal"><label class="search big">${IC.search}<input id="pal" placeholder="Ir para um brief, nicho ou página…" autocomplete="off"></label><div class="pal-l" id="pal-l"></div></div>`;
     modalRoot.classList.add('on');
@@ -655,10 +671,11 @@
     else if (r.name === 'processos') { body = viewProcessos(); title = 'Processos'; }
     else if (r.name === 'edicao') { body = viewEdicao(); title = 'Briefing de edição'; }
     else if (r.name === 'validados') { body = viewValidados(); title = 'Validados Internos'; }
+    else if (r.name === 'dtc') { body = viewDtc(); title = 'DTC'; }
     else if (r.name === 'edint') { body = viewEdInt(); title = 'Edição Internos'; }
     else if (r.name === 'inserts') { body = viewInserts(); title = 'Bunker de Inserts'; }
     else if (r.name === 'clusters') { location.hash = '#/briefs'; return; }
-    else if (r.name === 'p') { body = viewPage(r.id); const p = page(r.id); title = p ? p.title : 'Página'; active = p && isEdit(p) ? 'edicao' : p && isVal(p) ? 'validados' : p && isEi(p) ? 'edint' : p && isIns(p) ? 'inserts' : p && !isBrief(p) ? 'processos' : 'briefs'; }
+    else if (r.name === 'p') { body = viewPage(r.id); const p = page(r.id); title = p ? p.title : 'Página'; active = p && isEdit(p) ? 'edicao' : p && isVal(p) ? 'validados' : p && isEi(p) ? 'edint' : p && isIns(p) ? 'inserts' : p && isDtc(p) ? 'dtc' : p && !isBrief(p) ? 'processos' : 'briefs'; }
     else if (r.name === 'calendario') { body = viewCalendario(); title = 'Calendário'; }
     else if (r.name === 'controle') { body = viewControle(); title = 'Controle'; }
     else if (r.name === 'equipe') { body = viewEquipe(); title = 'Equipe'; }
