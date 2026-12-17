@@ -221,7 +221,7 @@
   // ---------- casca ----------
   function shell(body, active) {
     const u = me();
-    const nav = [['painel', '#/', IC.home, 'Painel'], ['briefs', '#/briefs', IC.brief, 'Briefs Notion'], ['validados', '#/validados', IC.brief, 'Validados Internos'], ['edicao', '#/edicao', IC.film, 'Edição Notion'], ['edint', '#/edint', IC.film, 'Edição Internos'], ['dtc', '#/dtc', IC.brief, 'DTC'], ['inserts', '#/inserts', IC.drive, 'Bunker de Inserts'], ['processos', '#/processos', IC.proc, 'Processos'], ['calendario', '#/calendario', IC.cal, 'Calendário'], ['controle', '#/controle', IC.pulse, 'Controle'], ['equipe', '#/equipe', IC.team, 'Equipe']];
+    const nav = [['painel', '#/', IC.home, 'Painel Nutra'], ['dtc-painel', '#/dtc-painel', IC.home, 'Painel DTC'], ['briefs', '#/briefs', IC.brief, 'Briefs Notion'], ['validados', '#/validados', IC.brief, 'Validados Internos'], ['edicao', '#/edicao', IC.film, 'Edição Notion'], ['edint', '#/edint', IC.film, 'Edição Internos'], ['dtc', '#/dtc', IC.brief, 'DTC'], ['inserts', '#/inserts', IC.drive, 'Bunker de Inserts'], ['processos', '#/processos', IC.proc, 'Processos'], ['calendario', '#/calendario', IC.cal, 'Calendário'], ['controle', '#/controle', IC.pulse, 'Controle'], ['equipe', '#/equipe', IC.team, 'Equipe']];
     return `${LIVE ? '' : `<div class="demo">${IC.lock}<span>Demo com dados de exemplo · nada aqui mexe no Bunker real</span><a href="./">Entrar no Bunker real</a></div>`}
     <div class="stripe" aria-hidden="true"></div>
     <header class="top"><div class="top-in">
@@ -276,8 +276,8 @@
   }
 
   // ---------- radar ----------
-  function radar(decor) {
-    const bs = briefs(); const R = 130, C = 150;
+  function radar(decor, list) {
+    const bs = list || briefs(); const R = 130, C = 150;
     const by = NICHES.filter((n) => !n.lib || bs.some((p) => nicheOf(p) === n)).map((n) => { const list = bs.filter((p) => nicheOf(p) === n); const last = list.reduce((m, p) => (p.created > m ? p.created : m), ''); return { n, count: list.length, last }; }).filter((x) => x.count || decor);
     const max = Math.max(1, ...by.map((x) => x.count));
     // o lote mais recente fica no anel de dentro; os outros se espalham para fora, sem amontoar
@@ -299,43 +299,50 @@
   }
 
   // ---------- painel ----------
-  function viewPainel() {
-    const bs = briefs(); const today = todayYMD();
+  // painel (17/12/2026): Painel Nutra (briefs) e Painel DTC (Docs da guia 06 - DTC), mesma cara
+  function viewPainel(scope) {
+    const dtc = scope === 'dtc';
+    const bs = dtc ? dtcs() : briefs(); const today = todayYMD();
+    const ids = new Set(bs.map((p) => p.id)); const acts = dtc ? DB.activity.filter((a) => ids.has(a.page)) : DB.activity;
+    const base = dtc ? '#/dtc' : '#/briefs';
     const week = bs.filter((p) => (Date.now() - new Date(p.created).getTime()) < 7 * 864e5).length;
     const linked = bs.filter((p) => docsLink(p) && driveLink(p)).length;
     const active = new Set(bs.map((p) => nicheOf(p).key).filter((k) => k !== 'outro')).size;
     const recent = bs.slice().sort((a, b) => b.created.localeCompare(a.created)).slice(0, 7);
-    const feed = DB.activity.slice(0, 9);
-    const tiles = NICHES.map((n) => { const list = bs.filter((p) => nicheOf(p) === n).sort((a, b) => b.created.localeCompare(a.created)); return { n, list }; }).filter((t) => !t.n.lib || t.list.length);
-    const otherList = bs.filter((p) => nicheOf(p) === OTHER);
+    const feed = acts.slice(0, 9);
+    const byN = (n) => bs.filter((p) => nicheOf(p) === n).sort((a, b) => b.created.localeCompare(a.created));
+    let tiles;
+    if (dtc) { const ns = []; bs.forEach((p) => { const n = nicheOf(p); if (n !== OTHER && !ns.includes(n)) ns.push(n); }); const ix = (n) => { const i = NICHES.indexOf(n); return i < 0 ? 99 : i; }; tiles = ns.sort((a, b) => ix(a) - ix(b)).map((n) => ({ n, list: byN(n) })); }
+    else tiles = NICHES.map((n) => ({ n, list: byN(n) })).filter((t) => !t.n.lib || t.list.length);
+    const otherList = byN(OTHER);
     const hello = new Date().getHours() < 12 ? 'Bom dia' : new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite';
     return `<section class="hero">
         <div class="hero-txt">
-          <p class="eyebrow"><i class="live"></i>${hello}, ${esc((me().name || '').split(' ')[0])} · ${esc(new Date().toLocaleDateString(pt, { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
-          <h1 class="mega">BUNKER</h1>
+          <p class="eyebrow"><i class="live"></i>Painel ${dtc ? 'DTC' : 'Nutra'} · ${hello}, ${esc((me().name || '').split(' ')[0])} · ${esc(new Date().toLocaleDateString(pt, { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
+          <h1 class="mega">${dtc ? 'DTC' : 'BUNKER'}</h1>
           <p class="hero-sub">Briefs em ordem. <span>Entregas no radar.</span></p>
           <div class="kpis">
-            ${kpi(bs.length, 'briefs no bunker', IC.brief)}${kpi(active, 'nichos ativos', IC.grid)}${kpi(week, 'subidos em 7 dias', IC.pulse)}${kpi(bs.length ? Math.round((linked / bs.length) * 100) + '%' : '—', 'com Docs e Drive', IC.drive)}${kpi(DB.people.length, 'na equipe', IC.team)}
+            ${kpi(bs.length, dtc ? 'Docs no DTC' : 'briefs no bunker', IC.brief)}${kpi(active, 'nichos ativos', IC.grid)}${kpi(week, 'subidos em 7 dias', IC.pulse)}${kpi(bs.length ? Math.round((linked / bs.length) * 100) + '%' : '—', 'com Docs e Drive', IC.drive)}${kpi(DB.people.length, 'na equipe', IC.team)}
           </div>
         </div>
-        <div class="hero-radar">${radar(false)}<p class="radar-cap">Cada ponto é um nicho. Quanto maior, mais briefs; quanto mais perto do centro, mais recente o último lote subido.</p></div>
+        <div class="hero-radar">${radar(false, bs)}<p class="radar-cap">Cada ponto é um nicho. Quanto maior, mais briefs; quanto mais perto do centro, mais recente o último lote subido.</p></div>
       </section>
-      <section class="block"><header class="bh"><h2>Nichos</h2><a class="link" href="#/briefs">Ver todos os briefs ${IC.next}</a></header>
-        <div class="niches">${tiles.map(({ n, list }) => nicheTile(n, list)).join('')}${otherList.length ? nicheTile(OTHER, otherList) : ''}</div></section>
+      <section class="block"><header class="bh"><h2>Nichos</h2><a class="link" href="${base}">${dtc ? 'Ver todos os Docs' : 'Ver todos os briefs'} ${IC.next}</a></header>
+        <div class="niches">${tiles.map(({ n, list }) => nicheTile(n, list, base)).join('')}${otherList.length ? nicheTile(OTHER, otherList, base) : ''}</div></section>
       <section class="two">
-        <div class="block"><header class="bh"><h2>Últimos briefs</h2><a class="link" href="#/briefs">Abrir lista ${IC.next}</a></header>
+        <div class="block"><header class="bh"><h2>${dtc ? 'Últimos Docs' : 'Últimos briefs'}</h2><a class="link" href="${base}">Abrir lista ${IC.next}</a></header>
           <ul class="recent">${recent.map((p) => { const n = nicheOf(p); return `<li data-warm="${p.id}"><a class="r-main" href="#/p/${p.id}"><span class="r-emb" style="--c:${n.c}">${emblem(n, 18)}</span><span><b>${esc(p.title)}</b><small>${esc(n.name)} · ${esc(subido(p))}${p.dueDate === today ? ' · <em>hoje</em>' : ''}</small></span></a>${quick(p)}</li>`; }).join('') || '<li class="empty-s">Nenhum brief ainda.</li>'}</ul></div>
         <div class="block"><header class="bh"><h2>Movimento</h2><a class="link" href="#/controle">Controle completo ${IC.next}</a></header>
           <ol class="feed">${feed.map(feedItem).join('') || '<li class="empty-s">Sem movimento ainda.</li>'}</ol></div>
       </section>
-      <section class="block"><header class="bh"><h2>Ritmo de entregas</h2><span class="muted small">últimas 12 semanas · cada quadrado é um dia</span></header>${heatmap()}</section>
-      ${edicoes().length ? `<section class="block"><header class="bh"><h2>Briefing de edição</h2><a class="link" href="#/edicao">Ver todos ${IC.next}</a></header><div class="gallery">${edicoes().slice().sort((a, b) => b.created.localeCompare(a.created)).slice(0, 4).map(card).join('')}</div></section>` : ''}
-      ${processes().length ? `<section class="block"><header class="bh"><h2>Processos</h2><a class="link" href="#/processos">Ver processos ${IC.next}</a></header><div class="procs">${processes().map(procCard).join('')}</div></section>` : ''}`;
+      <section class="block"><header class="bh"><h2>Ritmo de entregas</h2><span class="muted small">últimas 12 semanas · cada quadrado é um dia</span></header>${heatmap(acts)}</section>
+      ${!dtc && edicoes().length ? `<section class="block"><header class="bh"><h2>Briefing de edição</h2><a class="link" href="#/edicao">Ver todos ${IC.next}</a></header><div class="gallery">${edicoes().slice().sort((a, b) => b.created.localeCompare(a.created)).slice(0, 4).map(card).join('')}</div></section>` : ''}
+      ${!dtc && processes().length ? `<section class="block"><header class="bh"><h2>Processos</h2><a class="link" href="#/processos">Ver processos ${IC.next}</a></header><div class="procs">${processes().map(procCard).join('')}</div></section>` : ''}`;
   }
   const kpi = (v, l, ic) => `<div class="kpi"><span class="k-ic">${ic}</span><b data-up="${typeof v === 'number' ? v : ''}">${v}</b><small>${esc(l)}</small></div>`;
-  function nicheTile(n, list) {
+  function nicheTile(n, list, base) {
     const last = list[0];
-    return `<a class="tile" href="#/briefs?n=${n.key}" style="--c:${n.c}"><span class="t-emb">${art(n, 't-art') || emblem(n, 34)}</span><span class="t-count">${list.length}</span><b>${esc(n.name)}</b><small>${last ? 'último: ' + esc(last.title.replace(/^BRIEF\s+(ADS|VSL)\s+/i, '')) + ' · ' + esc(ago(last.created)) : 'nenhum brief ainda'}</small></a>`;
+    return `<a class="tile" href="${base || '#/briefs'}?n=${n.key}" style="--c:${n.c}"><span class="t-emb">${art(n, 't-art') || emblem(n, 34)}</span><span class="t-count">${list.length}</span><b>${esc(n.name)}</b><small>${last ? 'último: ' + esc(last.title.replace(/^BRIEF\s+(ADS|VSL)\s+/i, '')) + ' · ' + esc(ago(last.created)) : 'nenhum brief ainda'}</small></a>`;
   }
   const quick = (p) => `<span class="q">${docsLink(p) ? `<a class="qb" href="${esc(safeUrl(docsLink(p)))}" target="_blank" rel="noopener" title="Abrir Google Docs">${IC.docs}</a>` : ''}${driveLink(p) ? `<a class="qb" href="${esc(safeUrl(driveLink(p)))}" target="_blank" rel="noopener" title="Abrir pasta do Drive">${IC.drive}</a>` : ''}</span>`;
   const ACT = { criou: ['criou', IC.plus, '#8fcfa8'], entrega: ['entrega', IC.cal, '#e8c96a'], drive: ['drive', IC.drive, '#7fb6e8'], moveu: ['moveu', IC.next, '#a99be6'] };
@@ -343,9 +350,9 @@
     const p = page(a.page); const who = person(a.user); const m = ACT[a.action] || ['', IC.pulse, '#aaa'];
     return `<li><span class="f-ic" style="--c:${m[2]}">${m[1]}</span><span><b>${esc((who && who.name) || 'Alguém')}</b> ${esc(a.detail.replace(/^\s*/, ''))}${p ? ` <a href="#/p/${p.id}">abrir</a>` : ''}<small>${esc(ago(a.at))}</small></span></li>`;
   }
-  function heatmap() {
+  function heatmap(acts) {
     const counts = {};
-    DB.activity.forEach((a) => { const d = dayOf(a.at); counts[d] = (counts[d] || 0) + 1; });
+    (acts || DB.activity).forEach((a) => { const d = dayOf(a.at); counts[d] = (counts[d] || 0) + 1; });
     const end = new Date(); end.setHours(12, 0, 0, 0);
     const start = new Date(end); start.setDate(end.getDate() - 83); const dow = (start.getDay() + 6) % 7; start.setDate(start.getDate() - dow);
     const days = []; for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) days.push(dayOf(d.toISOString()));
@@ -489,11 +496,13 @@
 
   // ---------- DTC ----------
   function viewDtc() {
-    const r = route(); const f = r.q.f || ''; const all = dtcs();
+    const r = route(); const f = r.q.f || ''; const nk = r.q.n || ''; const all = dtcs();
     let list = f ? all.filter((p) => dtcFmt(p) === f) : all;
+    if (nk) list = list.filter((p) => nicheOf(p).key === nk);
+    const nkName = nk ? ((list[0] && nicheOf(list[0]).name) || nk) : '';
     list = list.slice().sort((a, b) => (nicheIdx(a) - nicheIdx(b)) || a.title.localeCompare(b.title, pt, { numeric: true }));
     const tab = (k, l) => `<a class="${f === k ? 'on' : ''}" href="#/dtc${k ? '?f=' + k : ''}">${l} <small class="mono">${k ? all.filter((p) => dtcFmt(p) === k).length : all.length}</small></a>`;
-    return `<div class="ph"><div><p class="eyebrow">Ofertas DTC do Notion</p><h1 class="title">DTC</h1><p class="muted">${plural(list.length, 'Doc', 'Docs')} de briefing dos ads de DTC${f === 'imagem' ? ' em imagem' : f === 'video' ? ' em vídeo' : ', em vídeo e em imagem'}.</p></div>${canEdit() ? `<button class="btn primary" data-a="newBrief" data-k="dtc">${IC.plus}Novo Doc de DTC</button>` : ''}</div>
+    return `<div class="ph"><div><p class="eyebrow">Ofertas DTC do Notion</p><h1 class="title">DTC</h1><p class="muted">${plural(list.length, 'Doc', 'Docs')} de briefing dos ads de DTC${f === 'imagem' ? ' em imagem' : f === 'video' ? ' em vídeo' : ', em vídeo e em imagem'}${nk ? ` · nicho ${esc(nkName)} <a class="link" href="#/dtc">ver todos</a>` : ''}.</p></div>${canEdit() ? `<button class="btn primary" data-a="newBrief" data-k="dtc">${IC.plus}Novo Doc de DTC</button>` : ''}</div>
       ${all.length ? `<div class="seg">${tab('', 'Todos')}${tab('video', 'Vídeo')}${tab('imagem', 'Imagem')}</div>` : ''}
       ${list.length ? grouped(list, card, 'Doc', 'Docs') : `<div class="empty"><b>Nenhum briefing de DTC ${f ? 'neste formato' : 'ainda'}.</b><p class="muted small">${dtcRoot() ? 'O Doc entra aqui assim que for criado.' : 'A guia "06 - DTC" ainda não existe no Bunker.'}</p></div>`}`;
   }
@@ -653,7 +662,7 @@
 
   // ---------- busca rápida ----------
   function palette() {
-    const items = [['#/', 'Painel', 'Página'], ['#/briefs', 'Briefs', 'Página'], ['#/edicao', 'Briefing de edição', 'Página'], ['#/validados', 'Validados Internos', 'Página'], ['#/edint', 'Edição Internos', 'Página'], ['#/inserts', 'Bunker de Inserts', 'Página'], ['#/dtc', 'DTC', 'Página'], ['#/processos', 'Processos', 'Página'], ['#/calendario', 'Calendário', 'Página'], ['#/controle', 'Controle', 'Página'], ['#/equipe', 'Equipe', 'Página']]
+    const items = [['#/', 'Painel Nutra', 'Página'], ['#/dtc-painel', 'Painel DTC', 'Página'], ['#/briefs', 'Briefs', 'Página'], ['#/edicao', 'Briefing de edição', 'Página'], ['#/validados', 'Validados Internos', 'Página'], ['#/edint', 'Edição Internos', 'Página'], ['#/inserts', 'Bunker de Inserts', 'Página'], ['#/dtc', 'DTC', 'Página'], ['#/processos', 'Processos', 'Página'], ['#/calendario', 'Calendário', 'Página'], ['#/controle', 'Controle', 'Página'], ['#/equipe', 'Equipe', 'Página']]
       .concat(NICHES.map((n) => ['#/briefs?n=' + n.key, n.name, 'Nicho'])).concat(DB.pages.filter((p) => p.parent).map((p) => ['#/p/' + p.id, p.title, isBrief(p) ? nicheOf(p).name : isEdit(p) ? 'Edição · ' + nicheOf(p).name : 'Processo']));
     modalRoot.innerHTML = `<div class="mback" data-a="closeModal"></div><div class="pal"><label class="search big">${IC.search}<input id="pal" placeholder="Ir para um brief, nicho ou página…" autocomplete="off"></label><div class="pal-l" id="pal-l"></div></div>`;
     modalRoot.classList.add('on');
@@ -676,6 +685,7 @@
     if (UI.denied) { app.innerHTML = viewDenied(); return; }
     const r = route(); let body, active = r.name, title = 'Painel';
     if (r.name === 'painel') body = viewPainel();
+    else if (r.name === 'dtc-painel') { body = viewPainel('dtc'); title = 'Painel DTC'; }
     else if (r.name === 'briefs') { body = viewBriefs(); title = 'Briefs'; }
     else if (r.name === 'processos') { body = viewProcessos(); title = 'Processos'; }
     else if (r.name === 'edicao') { body = viewEdicao(); title = 'Briefing de edição'; }
@@ -694,7 +704,7 @@
     navSetup();
     document.title = title + ' · Bunker';
     if (focus != null) { const el = document.getElementById('q'); if (el) { el.focus(); el.setSelectionRange(focus, focus); } }
-    if (r.name === 'painel') countUp();
+    if (r.name === 'painel' || r.name === 'dtc-painel') countUp();
   }
   let counted = false;
   function countUp() {
