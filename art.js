@@ -255,6 +255,73 @@
       <circle cx="100" cy="56" r="22" fill="url(#vs${u})"/><path d="M93 45L116 56L93 67Z" fill="#fff"/>
       <rect x="30" y="104" width="140" height="6" rx="3" fill="#2a2f38"/><rect x="30" y="104" width="88" height="6" rx="3" fill="#e85b5b"/><circle cx="118" cy="107" r="5" fill="#fff"/>
       ${star(24, 24, 4.5)}${star(178, 14, 4, 0.6)}`,
+
+
+    // ---- nichos DTC e Microdrama (17/12/2026) ----
+    // Cardio: coração com linha de batimento
+    cardio: (u) => `<defs>${G('cd' + u, '#ffd0d0', '#ff5f6d', '#a3122a')}</defs>
+      <path d="M100 106S52 78 52 46C52 30 64 18 79 18C88 18 96 23 100 31C104 23 112 18 121 18C136 18 148 30 148 46C148 78 100 106 100 106Z" fill="url(#cd${u})"/>
+      <path d="M70 38C66 44 66 52 69 58" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".45"/>
+      <path d="M18 60H70L78 46L88 76L98 34L108 70L116 60H182" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      ${star(30, 26, 4.5)}${star(174, 98, 4, 0.6)}${star(176, 22, 3.5, 0.5)}`,
+
+    // Dente: dente branco brilhando
+    dente: (u) => `<defs>${G('dt' + u, '#ffffff', '#d9f4fb', '#7cc6dc')}</defs>
+      <circle cx="100" cy="60" r="50" fill="none" stroke="#9fe3f0" stroke-width="2" stroke-dasharray="3 7" opacity=".5"/>
+      <path d="M72 22C84 16 92 24 100 24C108 24 116 16 128 22C142 30 140 52 134 66C130 76 128 92 122 102C118 108 112 104 110 96C108 86 106 76 100 76C94 76 92 86 90 96C88 104 82 108 78 102C72 92 70 76 66 66C60 52 58 30 72 22Z" fill="url(#dt${u})"/>
+      <path d="M78 32C72 38 72 48 75 56" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".9"/>
+      ${star(150, 26, 7)}${star(164, 46, 4, 0.7)}${star(40, 90, 4.5, 0.6)}${star(36, 30, 3.5, 0.5)}`,
+
+    // Fígado: fígado com brilho e gota
+    figado: (u) => `<defs>${G('fg' + u, '#ffcab8', '#d8704f', '#7a2a1a')}</defs>
+      <path d="M40 46C40 30 60 24 84 26C108 28 136 22 154 30C168 36 166 50 156 58C140 70 120 78 104 90C92 98 80 100 72 92C62 82 58 72 50 66C42 60 40 54 40 46Z" fill="url(#fg${u})"/>
+      <path d="M118 30C112 46 108 64 104 88" stroke="#5a1c10" stroke-width="2" fill="none" opacity=".35"/>
+      <path d="M54 40C62 34 74 32 86 33" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".45"/>
+      <path d="M98 70C98 64 104 60 104 60S110 64 110 70A6 6 0 0 1 98 70Z" fill="#8fd45c"/>
+      ${drop(172, 86, 1, '#ffe0d2')}${star(26, 92, 4.5, 0.6)}${star(178, 20, 4)}`,
+
+    // Joias: anel com diamante
+    joias: (u) => `<defs>${G('jo' + u, '#fff4c9', '#f2c94c', '#a8761a')}${G('jd' + u, '#ffffff', '#bfe9ff', '#5aa8d8')}</defs>
+      <circle cx="100" cy="74" r="32" fill="none" stroke="url(#jo${u})" stroke-width="10"/>
+      <path d="M74 64C76 54 84 46 94 44" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".55"/>
+      <path d="M82 30L90 18H110L118 30L100 50Z" fill="url(#jd${u})"/>
+      <path d="M82 30H118M90 18L96 30L100 50L104 30L110 18" stroke="#fff" stroke-width="1.6" fill="none" opacity=".8"/>
+      ${star(138, 18, 7)}${star(60, 22, 4.5, 0.7)}${star(160, 92, 4, 0.6)}${star(36, 96, 3.5, 0.5)}`,
+
+    // Pele: rosto liso com conta-gotas de sérum
+    pele: (u) => `<defs>${G('pl' + u, '#fff0e8', '#f2b8a0', '#c0705a')}</defs>
+      <path d="M92 18C118 18 134 38 134 62C134 90 116 108 96 108C80 108 70 98 70 98L72 84L62 80L68 70L60 62L70 54C70 34 78 18 92 18Z" fill="url(#pl${u})"/>
+      <path d="M86 28C80 34 78 44 79 52" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".55"/>
+      <rect x="148" y="16" width="12" height="14" rx="3" fill="#f2b8a0"/><rect x="150" y="30" width="8" height="40" rx="3" fill="#fff" opacity=".9"/>
+      ${drop(154, 86, 1.2, '#ffd9c8')}${star(40, 30, 5)}${star(44, 96, 4, 0.6)}${star(176, 54, 3.5, 0.6)}`,
+
+    // Rim: par de rins
+    rim: (u) => `<defs>${G('rm' + u, '#ffd0da', '#e0607a', '#8a1e38')}</defs>
+      <path d="M86 26C66 18 46 32 46 58C46 84 64 100 82 94C92 90 90 80 84 72C78 64 80 54 88 48C96 42 98 30 86 26Z" fill="url(#rm${u})"/>
+      <path d="M114 26C134 18 154 32 154 58C154 84 136 100 118 94C108 90 110 80 116 72C122 64 120 54 112 48C104 42 102 30 114 26Z" fill="url(#rm${u})"/>
+      <path d="M88 60C96 64 100 72 100 112M112 60C104 64 100 72 100 112" stroke="#ffd0da" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>
+      <path d="M58 44C54 52 54 62 57 70M142 44C146 52 146 62 143 70" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".45"/>
+      ${star(28, 24, 4.5)}${star(176, 96, 4, 0.6)}${drop(176, 30, 0.9, '#ffd0da', 0.7)}`,
+
+    // Sono: lua crescente com estrelas e Zzz
+    sono: (u) => `<defs>${G('sn' + u, '#e6e6ff', '#9a9af2', '#3f3f9c')}</defs>
+      <path d="M104 14C82 22 70 44 76 68C82 92 106 106 130 102C118 112 98 116 80 108C54 96 44 66 54 42C62 24 82 12 104 14Z" fill="url(#sn${u})"/>
+      <path d="M64 50C62 60 64 70 68 78" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".45"/>
+      <text x="124" y="52" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="22" fill="#fff" opacity=".95">Z</text>
+      <text x="144" y="36" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="16" fill="#fff" opacity=".75">z</text>
+      <text x="158" y="24" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="12" fill="#fff" opacity=".55">z</text>
+      ${star(150, 84, 5)}${star(176, 62, 3.5, 0.6)}${star(28, 22, 4, 0.6)}${star(30, 98, 3.5, 0.5)}`,
+
+    // Microdrama: celular vertical com play, coração e lábios
+    microdrama: (u) => `<defs>${G('md' + u, '#ffd6ea', '#ff5fa2', '#8a1450')}</defs>
+      <rect x="74" y="8" width="52" height="104" rx="10" fill="#171a20" stroke="url(#md${u})" stroke-width="3.5"/>
+      <rect x="80" y="18" width="40" height="80" rx="4" fill="url(#md${u})" opacity=".9"/>
+      <rect x="92" y="12" width="16" height="3" rx="1.5" fill="#3a3f4a"/>
+      <circle cx="100" cy="58" r="13" fill="#fff" opacity=".95"/><path d="M96 51L107 58L96 65Z" fill="#c21d6a"/>
+      <rect x="84" y="90" width="32" height="3" rx="1.5" fill="#fff" opacity=".4"/><rect x="84" y="90" width="18" height="3" rx="1.5" fill="#fff"/>
+      <path d="M140 38c0-6 8-8 10-2 2-6 10-4 10 2 0 7-10 13-10 13s-10-6-10-13Z" fill="#ff4d8d"/>
+      <path d="M36 78C42 72 48 74 52 77C56 74 62 72 68 78C62 88 42 88 36 78Z" fill="#ff4d8d"/><path d="M36 78C46 81 58 81 68 78" stroke="#8a1450" stroke-width="1.6" fill="none"/>
+      ${star(42, 30, 5)}${star(164, 96, 4, 0.6)}${star(176, 22, 3.5, 0.5)}`,
   };
   ART.ed18 = ART.ed; // ED +18 usa a arte do ED
 
