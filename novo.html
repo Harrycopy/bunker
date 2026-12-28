@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Bunker</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Saira+Stencil+One&display=swap">
+<link rel="stylesheet" href="site.css?v=30">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header><div class="w">
+  <a class="marca" href="#nutra" aria-label="Bunker, início">BUNKER</a>
+  <nav id="nav" aria-label="Principal"><a href="#nutra">Nutra</a><a href="#dtc">DTC</a><a href="#inserts">Inserts</a></nav>
+  <div class="dir">
+    <button id="abreBusca" type="button">Buscar</button>
+    <button id="abreMenu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+  <div id="menu" hidden></div>
+</div></header>
+<main id="conteudo" class="w" tabindex="-1"><p class="carga">Abrindo o Bunker</p></main>
+<dialog id="busca" aria-label="Buscar no Bunker">
+  <div class="campo"><input id="q" type="search" placeholder="Nicho, lote, oferta ou AD" autocomplete="off" aria-label="Buscar"><button type="button" id="fechaBusca">Fechar</button></div>
+  <div id="achados"></div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="live.js?v=30"></script>
+<script src="banco.js?v=30"></script>
+<script src="site.js?v=30"></script>
+</body>
+</html>
