@@ -22,7 +22,20 @@ const ul=(x,c='')=>`<ul class="lista ${c}">${x.join('')}</ul>`;
 const grade=(x,p,c='')=>`<div class="grade ${c}">${x.map(n=>`<a href="#${p}-${n.id}">${img(n)}<b>${e(n.name)}</b></a>`).join('')}</div>`;
 const ficha=(n,volta,txt,h1,sub,corpo)=>`<div class="ficha"><figure>${img(n)}</figure><div><a class="volta" href="${volta}">${txt}</a><h1>${e(h1)}</h1><p class="dim">${sub}</p>${corpo}</div></div>`;
 
+const mil=n=>n.toLocaleString('pt-BR');
+function inicio(){
+ const a=nutra().reduce((s,n)=>s+n.lotes.reduce((x,l)=>x+qtd(l),0),0)+dtc().reduce((s,n)=>s+n.dtc.reduce((x,d)=>x+(d.q||0),0),0);
+ return `<section class="capa"><img src="img/capa.webp" alt=""><div><h1>Ads validados, com vídeo, copy e briefing</h1><p>${mil(a)} ads em ${new Set([...nutra(),...dtc()]).size} nichos</p><div class="acoes"><a class="bt" href="#nutra">Ver Nutra</a><a class="bt o" href="#dtc">Ver DTC</a></div></div></section><section id="trilhos" aria-label="Ads do Bunker"></section>`;
+}
+let parado=false;
+async function trilhos(){
+ const C=await pega('capas').catch(()=>[]),T=$('#trilhos');if(!T||!C.length)return;
+ const card=(c,x)=>`<a href="#${e(c.h)}"${x?' tabindex="-1"':''}><img src="${c.i}" alt="" width="132" height="165"><span>${e(c.t)}<br>AD ${n2(c.n)}</span></a>`;
+ T.innerHTML=[0,1,2].map(k=>{const L=C.filter((_,i)=>i%3===k);return `<div class="trilho"><div class="fita">${L.map(c=>card(c)).join('')}<div class="copia2" aria-hidden="true">${L.map(c=>card(c,1)).join('')}</div></div></div>`}).join('')+'<div class="w"><button id="para" type="button"></button></div>';
+ const b=$('#para'),p=()=>{T.classList.toggle('parado',parado);b.textContent=parado?'Rodar':'Pausar'};b.onclick=()=>{parado=!parado;p()};p();
+}
 const telas={
+ inicio,
  nutra:()=>`<h1 class="tit">Nutra</h1>${grade(nutra(),'n')}`,
  dtc:()=>`<div class="cima"><h1 class="tit">DTC</h1>${geralDtc()}</div>${grade(dtc(),'d','d')}`,
  inserts:()=>`<h1 class="tit">Inserts</h1>${ul(D.filter(n=>n.inserts.length).sort((a,b)=>a.name.localeCompare(b.name)).map(n=>`<li><h3>${e(n.name)}</h3><span class="dim">${pl(n.inserts.reduce((a,i)=>a+i.q,0),'insert','inserts')}</span><div class="docs">${n.inserts.map(i=>ext(i.g,i.q?'StockFrame':'Validados')).join('')}</div></li>`),'so1')}`
@@ -92,7 +105,7 @@ function anuncio(n,L,a,p,volta,txt,doc,geral){
 }
 
 function rota(){
- const h=location.hash.slice(1)||'nutra';if(h==='conteudo'){main.focus();return}
+ const h=location.hash.slice(1)||'inicio';if(h==='conteudo'){main.focus();return}
  vez++;const m=h.match(/^([nldxab])-(.+?)(?:-(\d+b?))?(?:-(\d+))?$/);let on='#nutra',tit='Bunker';
  const n=m&&D.find(x=>x.id===m[2]);
  if(n&&n.id!==dono){aba='lotes';tudo=false;dono=n.id}
@@ -103,7 +116,7 @@ function rota(){
   carrega(`l-${n.id}-${l.n}`,u,L=>{const a=L.find(a=>a.n==m[4]);a?anuncio(n,L,a,`a-${n.id}-${l.n}`,u,n.name+', '+nome(l).toLowerCase(),l.copy,n.drive):some(u)})}
  else if(n&&m[1]==='d'&&n.dtc.length){on='#dtc';nichoDtc(n);tit=n.name+' DTC'}
  else if(n&&n.lotes.length){const l=m[1]==='l'&&n.lotes.find(x=>x.n===m[3]);l?lote(n,l):nicho(n);tit=n.name}
- else{const t=telas[h]?h:'nutra';on='#'+t;main.innerHTML=telas[t]()}
+ else{const t=telas[h]?h:'inicio';on='#'+t;main.innerHTML=telas[t]();if(t==='inicio')trilhos()}
  document.querySelectorAll('#nav a').forEach(a=>a.hash===on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  fechaMenu();if($('#busca').open)$('#busca').close();scrollTo(0,0);
 }

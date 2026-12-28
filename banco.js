@@ -34,7 +34,7 @@ function junta(D,P){
   if(R==='01'||R==='02'){
    if(/^(CLUSTER|HALL)/i.test(t)){const m=Object.keys(ABR).find(a=>new RegExp('· *'+a,'i').test(t));poe('clusters','m',/HALL/i.test(t)?0:ABR[m]||+em.slice(5,7),{})}
    else{const m=(t.split('·').pop().toUpperCase().match(/[A-Z]{3}/g)||[]).map(a=>ABR[a]).filter(Boolean);
-    poe('lotes','n',lt||'00',{m:t.includes('·')&&m.length?[...new Set(m)]:[+em.slice(5,7)],ads:[]})}
+    poe('lotes','n',lt||'00',{m:t.includes('·')&&m.length?[...new Set(m)]:[+em.slice(5,7)],ads:[],em})}
   }else if(R==='03'||R==='04')poe('internos','n',lt||'00',{});
   else if(R==='05'){const c=(t.match(/(\d+) inserts/)||[])[1];n.inserts.push({t:c?'StockFrame':'Validados',q:+c||0,g:u})}
   else n.dtc.unshift({t:/IMAGEM/i.test(t)?'Imagem':/^CLUSTER/i.test(t)?'Cluster':'Vídeo',n:lt||'',d:u,g:p.drive,em});
@@ -67,7 +67,7 @@ window.Banco={
   const[b,P]=await Promise.all([linha('dados').catch(x=>{if(this.dono)return{geral:'',nichos:[]};throw x}),paginas]);
   return{geral:b.geral,D:junta(b.nichos,P.map(p=>({id:p.id,title:p.title,parent:p.parent_id,offer:p.offer,drive:p.drive_url,docs:p.docs_url,dueDate:p.due_date,created:p.created_at})))};
  },
- ads:k=>LOCAL?fetch(`../_esbo%C3%A7o%20v3%20(28-12)/ads/${k}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}):linha(k),
+ ads:k=>LOCAL?fetch(`../_esbo%C3%A7o%20v3%20(28-12)/${k==='capas'?k:'ads/'+k}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}):linha(k),
  async sair(){await L.signOut();location.replace(location.pathname)},
  // pacote .json.gz com {chave: dado}, feito por _gerador/pacote.py
  async sobe(arq,diz){
