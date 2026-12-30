@@ -19,16 +19,16 @@ function junta(D,P){
  const vale=u=>u&&vivos.has(id(u))?u:undefined,tem=new Set();
  for(const n of D){
   for(const k of['lotes','clusters','internos'])n[k]=n[k].filter(x=>{x.copy=vale(x.copy);x.edicao=vale(x.edicao);return x.copy||x.edicao});
-  n.dtc=n.dtc.filter(x=>vale(x.d));n.inserts=n.inserts.filter(x=>vale(x.g));
+  n.dtc=n.dtc.filter(x=>vale(x.d));n.inserts=n.inserts.filter(x=>vale(x.g));n.microleads=(n.microleads||[]).filter(x=>vale(x.d));
   for(const k of['lotes','clusters','internos'])for(const x of n[k]){tem.add(id(x.copy));tem.add(id(x.edicao))}
-  for(const x of n.dtc)tem.add(id(x.d));for(const x of n.inserts)tem.add(id(x.g));
+  for(const x of n.dtc)tem.add(id(x.d));for(const x of n.inserts)tem.add(id(x.g));for(const x of n.microleads)tem.add(id(x.d));
  }
  for(const p of P){
   const r=raiz(p),R=(r.title||'').slice(0,2),t=p.title||'';
-  if(r===p||!/^0[1-6]$/.test(R)||!p.offer)continue;
+  if(r===p||!/^0[1-7]$/.test(R)||!p.offer)continue;
   const u=R==='05'?p.drive:p.docs;if(!u||tem.has(id(u)))continue;tem.add(id(u));
   const nm=NIC[p.offer]||p.offer;let n=D.find(x=>x.name===nm);
-  if(!n)D.push(n={id:slug(nm),name:nm,lotes:[],clusters:[],internos:[],inserts:[],dtc:[]});
+  if(!n)D.push(n={id:slug(nm),name:nm,lotes:[],clusters:[],internos:[],inserts:[],dtc:[],microleads:[]});
   const q=/EDIÇÃO/i.test(t)?'edicao':'copy',lt=(t.match(/LOTE (\d+)/i)||[])[1],em=p.dueDate||(p.created||'').slice(0,10);
   const poe=(k,c,v,novo)=>{let x=n[k].find(x=>x[c]===v&&!x[q]);if(!x)n[k].unshift(x={[c]:v,...novo});x[q]=u};
   if(R==='01'||R==='02'){
@@ -37,9 +37,10 @@ function junta(D,P){
     poe('lotes','n',lt||'00',{m:t.includes('·')&&m.length?[...new Set(m)]:[+em.slice(5,7)],ads:[],em})}
   }else if(R==='03'||R==='04')poe('internos','n',lt||'00',{});
   else if(R==='05'){const c=(t.match(/(\d+) inserts/)||[])[1];n.inserts.push({t:c?'StockFrame':'Validados',q:+c||0,g:u})}
+  else if(R==='07')n.microleads.push({t,d:u,g:p.drive,em});
   else n.dtc.unshift({t:/IMAGEM/i.test(t)?'Imagem':/^CLUSTER/i.test(t)?'Cluster':'Vídeo',n:lt||'',d:u,g:p.drive,em});
  }
- for(const n of D){n.lotes.sort((a,b)=>(a.spy?1:0)-(b.spy?1:0)||b.n.localeCompare(a.n));n.clusters.sort((a,b)=>(a.m?1:0)-(b.m?1:0)||b.m-a.m)}
+ for(const n of D){n.microleads.sort((a,b)=>a.t.localeCompare(b.t));n.lotes.sort((a,b)=>(a.spy?1:0)-(b.spy?1:0)||b.n.localeCompare(a.n));n.clusters.sort((a,b)=>(a.m?1:0)-(b.m?1:0)||b.m-a.m)}
  return D;
 }
 const linha=async k=>{const r=await L.sb.from('bunker_dados').select('dado').eq('chave',k).maybeSingle();if(r.error)throw r.error;if(!r.data)throw Error('sem dado');return r.data.dado};

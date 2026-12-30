@@ -49,12 +49,13 @@ const telas={
 };
 
 function nicho(n){
- const T=[['lotes','Lotes',n.lotes],['clusters','Clusters',n.clusters],['internos','Internos',n.internos],['inserts','Inserts',n.inserts]].filter(t=>t[2].length);
+ const T=[['lotes','Lotes',n.lotes],['clusters','Clusters',n.clusters],['internos','Internos',n.internos],['microleads','Micro leads',n.microleads||[]],['inserts','Inserts',n.inserts]].filter(t=>t[2].length);
  if(!T.some(t=>t[0]===aba))aba='lotes';
  const corpo={
   lotes:()=>ul((tudo?n.lotes:n.lotes.slice(0,MAX)).map(l=>`<li><h3><a href="#l-${n.id}-${l.n}">${nome(l)}</a></h3><span class="dim">${meses(l)}</span>${docs(l,l.q?`<a href="#l-${n.id}-${l.n}">Vídeos</a>`:'')}</li>`))+(!tudo&&n.lotes.length>MAX?`<button class="mais" type="button">Ver os ${n.lotes.length} lotes</button>`:''),
   clusters:()=>ul(n.clusters.map(c=>`<li><h3>${MES[c.m]}</h3><span></span>${docs(c)}</li>`)),
   internos:()=>ul(n.internos.map(l=>`<li><h3>${nome(l)}</h3><span></span>${docs(l)}</li>`)),
+  microleads:()=>ul(n.microleads.map(x=>`<li><h3>${e(x.t.split('·').slice(1).join('·').trim()||x.t)}</h3><span class="dim">${x.em?dia(x.em):''}</span><div class="docs">${ext(x.d,'Doc')}${ext(x.g,'Drive')}</div></li>`)),
   inserts:()=>ul(n.inserts.map(i=>`<li><h3>${e(i.t)}</h3><span class="dim">${i.q?i.q+' inserts':''}</span><div class="docs">${ext(i.g,'Drive')}</div></li>`))};
  main.innerHTML=ficha(n,'#nutra','Nutra',n.name,`${pl(n.lotes.length,'lote','lotes')}, ${n.lotes.reduce((a,l)=>a+qtd(l),0)} ads`,
   `<div class="acoes">${ext(n.drive,'Drive geral dos vídeos','bt')}${ext(n.driveE,'Drive das edições','bt o')}</div><div class="abas" role="tablist">${T.map(t=>`<button role="tab" data-a="${t[0]}" aria-selected="${aba===t[0]}">${t[1]}</button>`).join('')}</div><div role="tabpanel">${corpo[aba]()}</div>`);
